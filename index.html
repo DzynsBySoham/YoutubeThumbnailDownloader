@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Thumbnail Extractor | Cyber Ops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --panel: #11131b;
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --text: #e2e8f0;
+      --text-muted: #64748b;
+      --radius: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* Minimal Header */
+    header {
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Responsive Link Button Styling */
+    .sys-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .sys-status:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Core Container */
+    main {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-grow: 1;
+    }
+
+    .title-area {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .sub-title {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Cyber 3D Search Box */
+    .search-card {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 0.6rem;
+      display: flex;
+      gap: 0.6rem;
+      box-shadow: 
+        0 20px 40px -15px rgba(0,0,0,0.7),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      transition: all 0.25s ease;
+    }
+
+    .search-card:focus-within {
+      border-color: var(--accent);
+      box-shadow: 
+        0 20px 40px -15px rgba(0,0,0,0.8),
+        0 0 20px var(--accent-glow),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0.8rem 1rem;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    button.btn-extract {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    button.btn-extract:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    button.btn-extract:active {
+      transform: translateY(0);
+    }
+
+    /* Output Section */
+    .results-container {
+      width: 100%;
+      margin-top: 2rem;
+    }
+
+    .status-msg {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2rem;
+    }
+
+    /* 3D Visual Card Display */
+    .thumbnail-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,0.8);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .preview-wrapper {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.05);
+      position: relative;
+    }
+
+    .preview-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+
+    .meta-bar {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .quality-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-download {
+      background: transparent;
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-download:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.05);
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 1rem 1rem;
+      }
+      
+      .brand {
+        font-size: 0.85rem;
+      }
+
+      .search-card {
+        flex-direction: column;
+      }
+      
+      button.btn-extract {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      Youtube-Thumbnail-Downloader
+    </div>
+    <!-- Interactive, responsive navbar link -->
+    <a href="https://dzynsbysohamofficial.onredner.com" class="sys-status" target="_blank" rel="noopener noreferrer">
+      DzynsBySoham
+    </a>
+  </header>
+
+  <main>
+    <div class="title-area">
+      <h1>Extract HQ Thumbnail FREE</h1>
+      <p class="sub-title">// Paste the link and get HQ Thumbnail</p>
+    </div>
+
+    <div class="search-card">
+      <input type="text" id="searchInput" placeholder="Paste YouTube video link here...">
+      <button class="btn-extract" onclick="handleSearch()">
+        <span>FETCH</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div id="results" class="results-container"></div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      function extractVideoId(url) {
+        const patterns = [
+          /(?:v=|\/)([0-9A-Za-z_-]{11})\b/, 
+          /(?:embed\/)([0-9A-Za-z_-]{11})/, 
+          /(?:youtu\.be\/)([0-9A-Za-z_-]{11})/
+        ];
+        for (const pattern of patterns) {
+          const match = url.match(pattern);
+          if (match) return match[1];
+        }
+        return null;
+      }
+
+      function getThumbnailUrls(videoId) {
+        return {
+          max: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+          hq: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+          mq: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+          sd: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+          default: `https://img.youtube.com/vi/${videoId}/default.jpg`
+        };
+      }
+
+      async function checkImageExists(url) {
+        try {
+          const response = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          return response.ok;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      async function handleSearch() {
+        const input = document.getElementById('searchInput');
+        const resultsContainer = document.getElementById('results');
+        const url = input.value.trim();
+
+        if (!url) {
+          resultsContainer.innerHTML = '<div class="status-msg">[ERR] Please input a valid target URL.</div>';
+          return;
+        }
+
+        const videoId = extractVideoId(url);
+        if (!videoId) {
+          resultsContainer.innerHTML = '<div class="status-msg">[ERR] Invalid YouTube URL.</div>';
+          return;
+        }
+
+        resultsContainer.innerHTML = '<div class="status-msg">[FETCHING] Resolving asset payloads...</div>';
+        input.disabled = true;
+
+        const thumbnails = getThumbnailUrls(videoId);
+        const qualityOrder = ["max", "hq", "mq", "sd", "default"];
+        const checkResults = await Promise.all(qualityOrder.map(q => checkImageExists(thumbnails[q])));
+        const availableThumbnails = qualityOrder
+          .filter((q, i) => checkResults[i])
+          .reduce((acc, q) => ({ ...acc, [q]: thumbnails[q] }), {});
+
+        input.disabled = false;
+
+        if (Object.keys(availableThumbnails).length === 0) {
+          resultsContainer.innerHTML = '<div class="status-msg">[ERR] No thumbnails found for target.</div>';
+          return;
+        }
+
+        const bestQuality = Object.keys(availableThumbnails)[0];
+
+        let thumbnailHtml = `
+          <div class="thumbnail-card">
+            <div class="preview-wrapper">
+              <img src="${availableThumbnails[bestQuality]}" alt="YouTube Thumbnail Target">
+            </div>
+            <div class="meta-bar">
+              <span class="quality-tag">RESOLVED: ${bestQuality.toUpperCase()}</span>
+              <button class="btn-download" onclick="downloadImage('${availableThumbnails[bestQuality]}', 'thumbnail-${bestQuality}.jpg')">
+                DOWNLOAD ASSET
+              </button>
+            </div>
+          </div>`;
+          
+        resultsContainer.innerHTML = thumbnailHtml;
+      }
+
+      function downloadImage(url, filename) {
+        fetch(url, { mode: 'cors' })
+          .then(response => {
+            if (!response.ok) throw new Error('Network response failed.');
+            return response.blob();
+          })
+          .then(blob => {
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(blobUrl);
+          })
+          .catch(() => {
+            alert('Direct download blocked. Right-click the thumbnail preview to save.');
+          });
+      }
+
+      document.getElementById('searchInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleSearch();
+      });
+
+      window.handleSearch = handleSearch;
+      window.downloadImage = downloadImage;
+    });
+  </script>
+</body>
+</html>
